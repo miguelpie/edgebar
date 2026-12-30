@@ -1,0 +1,71 @@
+<Window x:Class="LauncherBar.BarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Launcher bar" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        Topmost="True" WindowStartupLocation="Manual" Left="0" Top="0" Width="200" Height="600"
+        Background="{StaticResource Bar}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12.5"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="5"/></Grid.ColumnDefinitions>
+    <DockPanel Margin="7,8,2,8" LastChildFill="True">
+      <StackPanel x:Name="Tools" DockPanel.Dock="Bottom">
+
+        <!-- First, so new downloads grow into the list and the other tools stay put. -->
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Downloads"/>
+            <StackPanel x:Name="Downloads"/>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Section}">
+          <DockPanel>
+            <Button x:Name="JoinButton" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Join" Margin="6,0,0,0" Visibility="Collapsed" Click="Join_Click"/>
+            <StackPanel VerticalAlignment="Center" Margin="2,0,0,0">
+              <TextBlock x:Name="MeetingTitle" Foreground="{StaticResource Text}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="MeetingTime" Foreground="{StaticResource Quiet}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <Border x:Name="TimerCard" Style="{StaticResource Section}">
+          <StackPanel Margin="2,0,0,0">
+            <TextBlock Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"><Run x:Name="TimerProject" FontWeight="SemiBold"/><Run x:Name="TimerClient"/></TextBlock>
+            <TextBlock x:Name="TimerTask" Foreground="{StaticResource Text}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+            <DockPanel Margin="0,4,0,0">
+              <Button x:Name="TimerButton" DockPanel.Dock="Right" Style="{StaticResource HarvestButton}" Margin="6,0,0,0" Click="Timer_Click"/>
+              <TextBlock x:Name="TimerState" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Copied"/>
+            <StackPanel x:Name="Clips"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                    AllowDrop="True" Background="Transparent" DragOver="List_DragOver" DragLeave="List_DragLeave" Drop="List_Drop">
+        <ScrollViewer.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScroll}"/></ScrollViewer.Resources>
+        <Grid>
+          <StackPanel x:Name="Rows"/>
+          <TextBlock x:Name="EmptyHint" Text="Drag folders and files here from File Explorer." TextWrapping="Wrap" Foreground="{StaticResource Quiet}" Margin="4,6"/>
+          <Canvas IsHitTestVisible="False"><Border x:Name="DropLine" Height="3" Background="White" CornerRadius="1.5" Visibility="Collapsed"/></Canvas>
+        </Grid>
+      </ScrollViewer>
+    </DockPanel>
+
+    <Thumb x:Name="Edge" Grid.Column="1" Cursor="SizeWE" Focusable="False" DragDelta="Edge_Delta" DragCompleted="Edge_Done">
+      <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate></Thumb.Template>
+    </Thumb>
+
+    <Popup x:Name="Notice" AllowsTransparency="True" StaysOpen="True" Placement="Right" HorizontalOffset="6">
+      <Border Background="#F7F8FA" CornerRadius="5" Padding="10,7" MaxWidth="300" BorderBrush="#8391AE" BorderThickness="1">
+        <TextBlock x:Name="NoticeText" Foreground="#22262D" FontSize="13" TextWrapping="Wrap"/>
+      </Border>
+    </Popup>
+  </Grid>
+</Window>
