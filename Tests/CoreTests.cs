@@ -124,6 +124,24 @@ public class HarvestTests
     }
 
     [Fact]
+    public async Task PassesOnHowLongToWait()
+    {
+        var http = new HttpClient(new Throttled());
+        var ex = await Assert.ThrowsAsync<HarvestException>(() => new HarvestClient(http, "t", 5).GetCurrent(Today));
+        Assert.Equal(TimeSpan.FromSeconds(12), ex.RetryAfter);
+    }
+
+    private sealed class Throttled : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            var reply = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+            reply.Headers.Add("Retry-After", "12");
+            return Task.FromResult(reply);
+        }
+    }
+
+    [Fact]
     public async Task ExplainsABadToken()
     {
         var fake = new Fake(_ => (HttpStatusCode.Unauthorized, ""));

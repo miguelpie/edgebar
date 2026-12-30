@@ -15,7 +15,7 @@ public partial class BarWindow
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(10) };
-    private readonly DispatcherTimer _harvestPoll = new() { Interval = TimeSpan.FromSeconds(30) };
+    private readonly DispatcherTimer _harvestPoll = new() { Interval = TimeSpan.FromSeconds(5) };
     private readonly DispatcherTimer _calendarPoll = new() { Interval = TimeSpan.FromMinutes(5) };
 
     private readonly List<object> _clips = []; // Text or pictures, newest first. Never written to disk.
@@ -24,7 +24,9 @@ public partial class BarWindow
     private HarvestClient? _harvest;
     private HarvestEntry? _entry;
     private string? _harvestProblem, _calendarProblem;
-    private bool _harvestBusy, _harvestLoaded, _calendarLoaded;
+    private bool _harvestChecking, _harvestChanging, _harvestLoaded, _calendarLoaded;
+    private int _harvestTurn; // Goes up when a check in progress becomes out of date
+    private DateTime _harvestPausedUntil;
     private List<Meeting> _meetings = [];
     private Meeting? _meeting;
 
@@ -39,6 +41,7 @@ public partial class BarWindow
         DrawClips();
         DrawDownloads();
         SetUpHarvest();
+        DrawMeeting();
         RefreshCalendar();
         _tick.Start(); _harvestPoll.Start(); _calendarPoll.Start();
     }
@@ -136,31 +139,46 @@ public partial class BarWindow
         _entry = null;
         _harvestProblem = null;
         _harvestLoaded = false;
+        _harvestChecking = _harvestChanging = false;
+        _harvestPausedUntil = default;
+        _harvestTurn++;
+        DrawTimer();
         RefreshHarvest();
     }
 
     private async void RefreshHarvest()
     {
-        if (_harvest is { } client && !_harvestBusy) await UseHarvest(() => client.GetCurrent(DateOnly.FromDateTime(DateTime.Now)));
+        if (_harvest is not { } client || _harvestChecking || _harvestChanging || DateTime.UtcNow < _harvestPausedUntil) return;
+        var turn = _harvestTurn;
+        _harvestChecking = true;
+        await UseHarvest(turn, () => client.GetCurrent(DateOnly.FromDateTime(DateTime.Now)));
+        if (turn != _harvestTurn) return;
+        _harvestChecking = false;
         DrawTimer();
     }
 
-    private async Task UseHarvest(Func<Task<HarvestEntry?>> action)
+    /// <summary>Runs the action, and drops its result if a click or a new connection has overtaken it.</summary>
+    private async Task UseHarvest(int turn, Func<Task<HarvestEntry?>> action)
     {
-        var client = _harvest;
-        _harvestBusy = true;
-        try
+        HarvestEntry? entry = null;
+        string? problem = null;
+        TimeSpan? pause = null;
+        try { entry = await action(); }
+        catch (HarvestException ex) { (problem, pause) = (ex.Message, ex.RetryAfter); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { problem = "Can’t reach Harvest"; }
+        catch (Exception ex) { App.Log(ex); problem = "Can’t read Harvest’s reply"; }
+
+        if (turn != _harvestTurn) return;
+        if (pause is { } wait)
         {
-            var entry = await action();
-            if (client != _harvest) return; // Reconnected while waiting
-            _entry = entry;
-            _harvestLoaded = true;
-            _harvestProblem = null;
+            _harvestPausedUntil = DateTime.UtcNow + wait;
+            // A skipped check is no news, so keep showing what's known. A click that failed is.
+            if (_harvestLoaded && !_harvestChanging) return;
         }
-        catch (HarvestException ex) { _harvestProblem = ex.Message; }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { _harvestProblem = "Can’t reach Harvest"; }
-        catch (Exception ex) { App.Log(ex); _harvestProblem = "Can’t read Harvest’s reply"; }
-        finally { _harvestBusy = false; }
+        _harvestProblem = problem;
+        if (problem is not null) return;
+        _entry = entry;
+        _harvestLoaded = true;
     }
 
     private void DrawTimer()
@@ -168,7 +186,7 @@ public partial class BarWindow
         // A string, because the button's style compares it with the text "True".
         TimerButton.Tag = _entry is { Running: true } ? "True" : "False";
         System.Windows.Automation.AutomationProperties.SetName(TimerButton, _entry is { Running: true } ? "Stop timer" : "Start timer");
-        TimerButton.IsEnabled = _entry is not null && !_harvestBusy;
+        TimerButton.IsEnabled = _entry is not null && !_harvestChanging;
         TimerButton.Visibility = _harvest is null ? Visibility.Collapsed : Visibility.Visible;
         // Same order as Harvest's own list: project (client), then task. Hovering shows names too long to fit.
         var client = _entry is { Client.Length: > 0 } c ? $" ({c.Client})" : "";
@@ -192,15 +210,21 @@ public partial class BarWindow
 
     private async void Timer_Click(object sender, RoutedEventArgs e)
     {
-        if (_harvest is not { } client || _entry is not { } entry || _harvestBusy) return;
-        TimerButton.IsEnabled = false;
-        await UseHarvest(async () =>
+        if (_harvest is not { } client || _entry is not { } entry || _harvestChanging) return;
+        // A check may be in progress. Its answer predates this click, so it's ignored.
+        var turn = ++_harvestTurn;
+        _harvestChecking = false;
+        _harvestChanging = true;
+        DrawTimer();
+        await UseHarvest(turn, async () =>
         {
             if (entry.Running) return await client.Stop(entry.Id);
             // The list may be stale after midnight, so check that this is still today's task.
             var now = await client.GetCurrent(DateOnly.FromDateTime(DateTime.Now));
             return now is null || now.Running ? now : await client.Restart(now.Id);
         });
+        if (turn != _harvestTurn) return;
+        _harvestChanging = false;
         DrawTimer();
     }
 

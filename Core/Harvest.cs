@@ -18,7 +18,11 @@ public sealed record HarvestEntry(long Id, string Task, string Project, string C
     }
 }
 
-public sealed class HarvestException(string message) : Exception(message);
+public sealed class HarvestException(string message, TimeSpan? retryAfter = null) : Exception(message)
+{
+    /// <summary>Set when Harvest asks for a pause because it got too many requests.</summary>
+    public TimeSpan? RetryAfter { get; } = retryAfter;
+}
 
 /// <summary>The three things the bar needs from Harvest: what's running, stop it, and resume today's last task.</summary>
 public sealed class HarvestClient(HttpClient http, string token, long accountId)
@@ -85,6 +89,12 @@ public sealed class HarvestClient(HttpClient http, string token, long accountId)
         using var response = await http.SendAsync(request);
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             throw new HarvestException("Harvest didn't accept the token");
+        if (response.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            var after = response.Headers.RetryAfter;
+            var wait = after?.Delta ?? after?.Date - DateTimeOffset.UtcNow ?? TimeSpan.FromSeconds(15);
+            throw new HarvestException("Harvest is busy, try again soon", wait > TimeSpan.Zero ? wait : TimeSpan.Zero);
+        }
         if (!response.IsSuccessStatusCode)
             throw new HarvestException($"Harvest returned an error ({(int)response.StatusCode})");
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync());
