@@ -180,3 +180,32 @@ public class ListTests
     [InlineData("desktop.ini", false)]
     public void SpotsUnfinishedDownloads(string name, bool done) => Assert.Equal(done, LauncherList.IsFinishedDownload(name));
 }
+
+public class BackupTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory().FullName;
+    private string File_ => Path.Combine(_folder, "settings.json");
+    private string[] Copies => Directory.Exists(Path.Combine(_folder, "backups")) ? Directory.GetFiles(Path.Combine(_folder, "backups")) : [];
+    public void Dispose() => Directory.Delete(_folder, true);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("1.2.0")]
+    public void CopiesWhenAnotherVersionWroteTheFile(string? savedBy)
+    {
+        File.WriteAllText(File_, "mine");
+        Assert.True(SettingsBackup.Copy(File_, savedBy, "1.3.0", new DateTime(2026, 12, 30, 15, 4, 5)));
+        Assert.Equal("settings 2026-12-30 150405 before 1.3.0.json", Path.GetFileName(Copies.Single()));
+        Assert.Equal("mine", File.ReadAllText(Copies.Single()));
+        Assert.Equal("mine", File.ReadAllText(File_));
+    }
+
+    [Fact]
+    public void SkipsTheSameVersionAndAFirstInstall()
+    {
+        Assert.False(SettingsBackup.Copy(File_, null, "1.3.0", DateTime.Now));
+        File.WriteAllText(File_, "mine");
+        Assert.False(SettingsBackup.Copy(File_, "1.3.0", "1.3.0", DateTime.Now));
+        Assert.Empty(Copies);
+    }
+}

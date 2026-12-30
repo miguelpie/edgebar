@@ -80,23 +80,20 @@ public partial class BarWindow
         var now = DateTimeOffset.Now;
         _meeting = CalendarFeed.Next(_meetings, now, TimeZoneInfo.Local);
         JoinButton.Visibility = _meeting?.JoinUrl is null ? Visibility.Collapsed : Visibility.Visible;
-        MeetingTitle.ToolTip = _meeting?.Title;
-        if (_meeting is { } m)
-        {
-            var soon = m.Start - now <= TimeSpan.FromMinutes(5);
-            MeetingTitle.Text = m.Title;
-            MeetingTime.Text = CalendarFeed.Describe(m, now, TimeZoneInfo.Local);
-            MeetingTime.Foreground = Paint(soon ? "Accent" : "Quiet");
-            Highlight(JoinButton, soon);
-            return;
-        }
-        MeetingTime.Foreground = Paint("Quiet");
-        (MeetingTitle.Text, MeetingTime.Text) =
-            _settings.CalendarLinkProtected is null ? ("Next meeting", "Right-click to connect")
-            : _calendarProblem is not null && !_calendarLoaded ? ("Next meeting", _calendarProblem)
-            : !_calendarLoaded ? ("Next meeting", "Loading…")
-            : ("Nothing else today", _calendarProblem ?? "");
+        MeetingBox.ToolTip = _meeting?.Title;
+        CalendarState.Text =
+            _settings.CalendarLinkProtected is null ? "Right-click to connect"
+            : _calendarLoaded ? ""
+            : _calendarProblem ?? "Loading…";
+        CalendarState.Visibility = CalendarState.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        MeetingBox.Visibility = CalendarState.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        var soon = _meeting is { } next && next.Start - now <= TimeSpan.FromMinutes(5);
+        MeetingTitle.Text = _meeting?.Title ?? "Nothing else today";
+        MeetingTime.Text = _meeting is { } m ? CalendarFeed.Describe(m, now, TimeZoneInfo.Local) : _calendarProblem ?? "";
+        MeetingTime.Foreground = Paint(soon ? "Accent" : "BoxQuiet");
         MeetingTime.Visibility = MeetingTime.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        Highlight(JoinButton, soon);
     }
 
     private void Join_Click(object sender, RoutedEventArgs e)
@@ -182,7 +179,9 @@ public partial class BarWindow
         var clock = _entry is not null && _harvestProblem is null;
         TimerState.FontSize = clock ? 16 : 12;
         TimerState.FontWeight = clock ? FontWeights.SemiBold : FontWeights.Normal;
-        TimerState.Foreground = Paint(clock ? "Text" : "Quiet");
+        var running = clock && _entry is { Running: true };
+        TimerDot.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+        TimerState.Foreground = Paint(running ? "TimerRunning" : clock ? "Text" : "Quiet");
         (TimerProject.Text, TimerState.Text) =
             _harvest is null ? ("Harvest", "Right-click to connect")
             : _entry is { } x ? (x.Project, _harvestProblem ?? x.Clock(DateTimeOffset.UtcNow))
@@ -243,7 +242,7 @@ public partial class BarWindow
     private void Highlight(Button b, bool on)
     {
         if (on) { b.Background = Paint("Accent"); b.Foreground = Paint("AccentText"); }
-        else { b.ClearValue(BackgroundProperty); b.ClearValue(ForegroundProperty); }
+        else { b.Background = Paint("BoxButton"); b.ClearValue(ForegroundProperty); }
     }
 
     // ---- Clipboard ----

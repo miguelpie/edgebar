@@ -9,6 +9,8 @@ namespace LauncherBar;
 
 public sealed class Settings
 {
+    /// <summary>The app version that last wrote this file. Missing before 1.3.</summary>
+    public string? AppVersion { get; set; }
     public List<LauncherItem> Items { get; set; } = [];
     public double Width { get; set; } = 200;
     public string? Monitor { get; set; }
@@ -27,7 +29,26 @@ public sealed class Settings
     private static string FilePath => Path.Combine(Folder, "settings.json");
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
+    private static string Version { get; } = typeof(Settings).Assembly.GetName().Version!.ToString(3);
+
     public static Settings Load()
+    {
+        var settings = Read();
+        try
+        {
+            if (SettingsBackup.Copy(FilePath, settings.AppVersion, Version, DateTime.Now))
+            {
+                settings.AppVersion = Version;
+                settings.Save();
+            }
+            else settings.AppVersion = Version;
+        }
+        // Left unmarked, so the next start tries the backup again.
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Log(ex); }
+        return settings;
+    }
+
+    private static Settings Read()
     {
         if (!File.Exists(FilePath)) return new();
         try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), Json) ?? new(); }

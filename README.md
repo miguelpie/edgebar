@@ -1,7 +1,7 @@
 # Launcher bar
 
 A slim bar on the left edge of a Windows 11 screen: folders and files you open often, plus
-new downloads, the next meeting, a Harvest timer and recent copies.
+new downloads, the next meeting, a Harvest timer and the clipboard.
 
 ## Use
 
@@ -15,6 +15,9 @@ Put `LauncherBar.exe` somewhere permanent (for example `Documents\LauncherBar`) 
 
 Settings are in `%APPDATA%\LauncherBar\settings.json`; problems are logged beside it in `error.log`.
 The Harvest token and calendar link are encrypted for the Windows user who entered them.
+
+The first time a new version runs, it copies the settings to `%APPDATA%\LauncherBar\backups`. To go back,
+exit the bar, copy the backup over `settings.json`, and start the bar again.
 
 ## Build
 

@@ -17,6 +17,10 @@
     <SolidColorBrush x:Key="Text" Color="#F1F2F4"/>
     <SolidColorBrush x:Key="Quiet" Color="#BAC4D8"/>
     <SolidColorBrush x:Key="Accent" Color="#9CC2FF"/>
+    <SolidColorBrush x:Key="BoxQuiet" Color="#CDD6E6"/>
+    <SolidColorBrush x:Key="BoxButton" Color="#5A6D98"/>
+    <SolidColorBrush x:Key="TimerDot" Color="#FA5D00"/>
+    <SolidColorBrush x:Key="TimerRunning" Color="#FF9D5C"/>
     <SolidColorBrush x:Key="AccentText" Color="#0B2148"/>
 
     <Style TargetType="ToolTip">
