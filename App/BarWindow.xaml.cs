@@ -23,6 +23,7 @@ public partial class BarWindow : Window
     private uint _taskbarCreated;
     private bool _docked, _placing;
     private IntPtr _screen;
+    private Rect _place; // Where the bar is, in physical pixels
     private Point _pressed;
     private FrameworkElement? _pressedRow;
 
@@ -39,12 +40,46 @@ public partial class BarWindow : Window
             e.Handled = true;
             BarMenu().IsOpen = true;
         };
+        ArrangeForSide();
         DrawRows();
     }
 
     private Brush Paint(string key) => (Brush)FindResource(key);
 
     // ---- Place on screen ----
+
+    private bool OnRight => _settings.Side == BarSide.Right;
+
+    /// <summary>The side facing the rest of the screen, where tooltips and notices go.</summary>
+    private PlacementMode Inward => OnRight ? PlacementMode.Left : PlacementMode.Right;
+
+    private void ArrangeForSide()
+    {
+        var edge = new GridLength(5);
+        var rest = new GridLength(1, GridUnitType.Star);
+        (LeftColumn.Width, RightColumn.Width) = OnRight ? (edge, rest) : (rest, edge);
+        Grid.SetColumn(Edge, OnRight ? 0 : 1);
+        Grid.SetColumn(Body, OnRight ? 1 : 0);
+        Body.Margin = OnRight ? new Thickness(2, 8, 7, 8) : new Thickness(7, 8, 2, 8);
+        Notice.Placement = Inward;
+        Notice.HorizontalOffset = OnRight ? -6 : 6;
+        ToolTipService.SetPlacement(MeetingBox, Inward);
+        ToolTipService.SetPlacement(TimerOpen, Inward);
+    }
+
+    private void MoveTo(BarSide side)
+    {
+        if (_settings.Side == side) return;
+        _settings.Side = side;
+        _settings.Save();
+        Notice.IsOpen = false;
+        ArrangeForSide();
+        Place();
+        // These are drawn with their tooltips on the inner side.
+        DrawRows();
+        DrawClips();
+        DrawDownloads();
+    }
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -81,7 +116,7 @@ public partial class BarWindow : Window
         Place();
     }
 
-    /// <summary>Reserves the left edge of the chosen monitor and moves the bar there. Works in physical pixels.</summary>
+    /// <summary>Reserves the chosen edge of the chosen monitor and moves the bar there. Works in physical pixels.</summary>
     private void Place()
     {
         if (_placing) return;
@@ -94,18 +129,26 @@ public partial class BarWindow : Window
             _screen = screen.Handle;
             var width = (int)Math.Round(Math.Clamp(_settings.Width, MinBar, MaxBar) * Native.Scale(screen.Handle));
             var d = Data();
-            d.Edge = 0; // Left
+            d.Edge = OnRight ? 2u : 0u;
             d.Rect = screen.Bounds;
-            d.Rect.Right = d.Rect.Left + width;
+            Narrow(ref d.Rect, width);
             if (_docked)
             {
                 Native.SHAppBarMessage(2, ref d); // Ask: Windows trims the rectangle to miss the taskbar
-                d.Rect.Right = d.Rect.Left + width;
+                Narrow(ref d.Rect, width);
                 Native.SHAppBarMessage(3, ref d); // Reserve
             }
             Native.SetWindowPos(_handle, IntPtr.Zero, d.Rect.Left, d.Rect.Top, d.Rect.Width, d.Rect.Height, 0x0014);
+            _place = d.Rect;
         }
         finally { _placing = false; }
+    }
+
+    /// <summary>Makes the rectangle as wide as the bar, against the bar's side of the screen.</summary>
+    private void Narrow(ref Rect r, int width)
+    {
+        if (OnRight) r.Left = r.Right - width;
+        else r.Right = r.Left + width;
     }
 
     private void PlaceSoon() { _settle.Stop(); _settle.Start(); }
@@ -135,11 +178,17 @@ public partial class BarWindow : Window
         return IntPtr.Zero;
     }
 
-    private void Edge_Delta(object sender, DragDeltaEventArgs e) => Width = Math.Clamp(Width + e.HorizontalChange, MinBar, MaxBar);
+    private void Edge_Delta(object sender, DragDeltaEventArgs e)
+    {
+        var width = Math.Clamp(ActualWidth + (OnRight ? -e.HorizontalChange : e.HorizontalChange), MinBar, MaxBar);
+        // In one step, so the outer side stays put when the bar is on the right.
+        Narrow(ref _place, (int)Math.Round(width * Native.Scale(_screen)));
+        Native.SetWindowPos(_handle, IntPtr.Zero, _place.Left, _place.Top, _place.Width, _place.Height, 0x0014);
+    }
 
     private void Edge_Done(object sender, DragCompletedEventArgs e)
     {
-        _settings.Width = Width;
+        _settings.Width = ActualWidth;
         _settings.Save();
         Place();
     }
@@ -182,6 +231,14 @@ public partial class BarWindow : Window
             monitors.Items.Add(item);
         }
         menu.Items.Add(monitors);
+        var sides = new MenuItem { Header = "Side of the screen" };
+        foreach (var side in Enum.GetValues<BarSide>())
+        {
+            var item = Item(side.ToString(), () => MoveTo(side));
+            item.IsChecked = _settings.Side == side;
+            sides.Items.Add(item);
+        }
+        menu.Items.Add(sides);
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(_settings.HarvestTokenProtected is null ? "Connect Harvest…" : "Harvest connection…", ConnectHarvest));
         menu.Items.Add(Item(_settings.CalendarLinkProtected is null ? "Connect calendar…" : "Calendar connection…", ConnectCalendar));
@@ -243,7 +300,7 @@ public partial class BarWindow : Window
             ContextMenu = new ContextMenu { Items = { Item("Remove from Edgebar", () => Remove(item)) } }
         };
         if (folder) AddColors(row.ContextMenu, item);
-        ToolTipService.SetPlacement(row, PlacementMode.Right);
+        ToolTipService.SetPlacement(row, Inward);
         System.Windows.Automation.AutomationProperties.SetName(row, LauncherList.DisplayName(item.Path));
         row.Click += async (_, _) =>
         {

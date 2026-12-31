@@ -450,7 +450,7 @@ public partial class BarWindow
         content.Children.Add(new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis });
         var row = new Button { Style = (Style)FindResource("Plain"), Margin = new Thickness(0, 0, 0, 2), Content = content };
         System.Windows.Automation.AutomationProperties.SetName(row, text);
-        ToolTipService.SetPlacement(row, System.Windows.Controls.Primitives.PlacementMode.Right);
+        ToolTipService.SetPlacement(row, Inward);
         return row;
     }
 }

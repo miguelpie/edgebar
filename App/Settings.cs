@@ -7,6 +7,8 @@ using Microsoft.Win32;
 
 namespace Edgebar;
 
+public enum BarSide { Left, Right }
+
 public sealed class Settings
 {
     /// <summary>The app version that last wrote this file. Missing before 1.3.</summary>
@@ -14,6 +16,7 @@ public sealed class Settings
     public List<LauncherItem> Items { get; set; } = [];
     public double Width { get; set; } = 200;
     public string? Monitor { get; set; }
+    public BarSide Side { get; set; }
     public bool StartWithWindows { get; set; } = true;
     public long HarvestAccount { get; set; }
     /// <summary>Encrypted for this Windows user, so copying the file to another PC doesn't carry them over.</summary>

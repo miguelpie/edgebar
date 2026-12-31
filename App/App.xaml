@@ -8,6 +8,8 @@
     <SolidColorBrush x:Key="FolderTeal" Color="#1C6B72"/>
     <SolidColorBrush x:Key="FolderViolet" Color="#654F9C"/>
     <SolidColorBrush x:Key="FolderRose" Color="#8A4569"/>
+    <SolidColorBrush x:Key="FolderGreen" Color="#1F7A45"/>
+    <SolidColorBrush x:Key="FolderGray" Color="#626A7A"/>
     <SolidColorBrush x:Key="FolderText" Color="#F0F5FF"/>
     <SolidColorBrush x:Key="File" Color="#243149"/>
     <SolidColorBrush x:Key="FileText" Color="#CFDCF3"/>

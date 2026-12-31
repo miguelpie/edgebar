@@ -1,6 +1,6 @@
 # Edgebar
 
-A slim bar on the left edge of a Windows 11 screen: folders and files you open often, plus
+A slim bar on the left or right edge of a Windows 11 screen: folders and files you open often, plus
 new downloads, the next meeting, a Harvest timer and the clipboard.
 
 ## Use
@@ -9,10 +9,10 @@ Put `Edgebar.exe` somewhere permanent (for example `Documents\Edgebar`) and run 
 
 - **Add:** drag folders or files between rows, or into empty space. **Reorder:** drag a row.
 - **Remove:** right-click an item. The real file or folder isn't touched.
-- **Color a folder:** right-click it and choose blue, teal, violet or rose.
+- **Color a folder:** right-click it and choose blue, teal, violet, rose, green or gray.
 - **Open Harvest:** click the project name. It brings up the Harvest window, or starts Harvest if it isn't open.
-- **Everything else:** right-click empty space for dividers, monitor, Harvest, calendar, startup and exit.
-- **Width:** drag the bar's right edge (the pointer changes to a resize arrow).
+- **Everything else:** right-click empty space for dividers, monitor, side of the screen, Harvest, calendar, startup and exit.
+- **Width:** drag the bar's inner edge, the one facing the rest of the screen (the pointer changes to a resize arrow).
 
 ## Settings and backups
 
@@ -37,11 +37,6 @@ and press Enter. That folder holds:
 6. Start `Edgebar.exe`. Your old settings are back.
 
 Windows may hide the `.json` ending. If it does, leave it out of the names you type.
-
-### Coming from Launcher Bar
-
-Up to version 1.6 this app was called Launcher Bar. The first time Edgebar starts, it copies your settings and backups from
-the old folder, `%APPDATA%\LauncherBar`, and replaces the old Start with Windows entry. It doesn't change the old folder.
 
 ## Build
 

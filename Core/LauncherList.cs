@@ -2,7 +2,7 @@ namespace Edgebar.Core;
 
 public enum ItemKind { Folder, File, Divider }
 
-public enum FolderColor { Blue, Teal, Violet, Rose }
+public enum FolderColor { Blue, Teal, Violet, Rose, Green, Gray }
 
 public sealed class LauncherItem
 {
