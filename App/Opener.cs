@@ -84,7 +84,7 @@ internal static class Opener
     private static bool Same(string a, string b) =>
         string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
-    private static bool Raise(IntPtr window)
+    internal static bool Raise(IntPtr window)
     {
         if (Native.IsIconic(window)) Native.ShowWindow(window, 9);
         Native.SetForegroundWindow(window);

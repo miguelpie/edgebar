@@ -10,6 +10,7 @@ Put `LauncherBar.exe` somewhere permanent (for example `Documents\LauncherBar`) 
 - **Add:** drag folders or files between rows, or into empty space. **Reorder:** drag a row.
 - **Remove:** right-click an item. The real file or folder isn't touched.
 - **Color a folder:** right-click it and choose blue, teal, violet or rose.
+- **Open Harvest:** click the project name. It brings up the Harvest window, or starts Harvest if it isn't open.
 - **Everything else:** right-click empty space for dividers, monitor, Harvest, calendar, startup and exit.
 - **Width:** drag the bar's right edge (the pointer changes to a resize arrow).
 

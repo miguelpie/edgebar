@@ -53,6 +53,13 @@ public sealed class HarvestClient(HttpClient http, string token, long accountId)
         return Newest(todays);
     }
 
+    /// <summary>The company's own Harvest address, such as https://example.harvestapp.com.</summary>
+    public async Task<string?> GetAddress()
+    {
+        using var doc = await Call(HttpMethod.Get, "company");
+        return doc.RootElement.TryGetProperty("base_uri", out var a) ? a.GetString() : null;
+    }
+
     public Task<HarvestEntry> Stop(long id) => Change(id, "stop");
     public Task<HarvestEntry> Restart(long id) => Change(id, "restart");
 

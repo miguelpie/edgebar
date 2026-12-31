@@ -19,6 +19,8 @@ public sealed class Settings
     /// <summary>Encrypted for this Windows user, so copying the file to another PC doesn't carry them over.</summary>
     public string? HarvestTokenProtected { get; set; }
     public string? CalendarLinkProtected { get; set; }
+    /// <summary>The command Chrome gave for reopening the Harvest window, learned the last time it was open.</summary>
+    public string? HarvestCommand { get; set; }
 
     [JsonIgnore] public string? HarvestToken { get => Unprotect(HarvestTokenProtected); set => HarvestTokenProtected = Protect(value); }
     [JsonIgnore] public string? CalendarLink { get => Unprotect(CalendarLinkProtected); set => CalendarLinkProtected = Protect(value); }

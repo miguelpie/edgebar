@@ -34,7 +34,7 @@ public partial class BarWindow
     {
         Native.AddClipboardFormatListener(_handle);
         WatchDownloads();
-        _tick.Tick += (_, _) => { DrawTimer(); DrawMeeting(); DrawDownloads(); };
+        _tick.Tick += (_, _) => { DrawTimer(); DrawMeeting(); DrawDownloads(); LearnHarvestWindow(); };
         _harvestPoll.Tick += (_, _) => RefreshHarvest();
         _calendarPoll.Tick += (_, _) => RefreshCalendar();
         Microsoft.Win32.SystemEvents.PowerModeChanged += Woke;
@@ -187,25 +187,76 @@ public partial class BarWindow
         TimerButton.Tag = _entry is { Running: true } ? "True" : "False";
         System.Windows.Automation.AutomationProperties.SetName(TimerButton, _entry is { Running: true } ? "Stop timer" : "Start timer");
         TimerButton.IsEnabled = _entry is not null && !_harvestChanging;
-        TimerButton.Visibility = _harvest is null ? Visibility.Collapsed : Visibility.Visible;
         // Same order as Harvest's own list: project (client), then task. Hovering shows names too long to fit.
         var client = _entry is { Client.Length: > 0 } c ? $" ({c.Client})" : "";
-        TimerClient.Text = client;
-        TimerTask.Text = _entry?.Task ?? "";
-        TimerTask.Visibility = _entry is null ? Visibility.Collapsed : Visibility.Visible;
-        TimerCard.ToolTip = _entry is { } e ? $"{e.Project}{client}\n{e.Task}" : null;
+        var none = _entry is null && _harvest is not null && _harvestLoaded && _harvestProblem is null;
+        (TimerProject.Text, TimerClient.Text, TimerTask.Text) =
+            _entry is { } e ? (e.Project, client, e.Task) : ("No timer today", "", "Start one in Harvest");
+        TimerOpen.ToolTip = _entry is null ? "Open Harvest" : $"{TimerProject.Text}{client}\n{TimerTask.Text}\nClick to open Harvest";
+        System.Windows.Automation.AutomationProperties.SetName(TimerOpen, $"Open Harvest. {TimerProject.Text}{client}, {TimerTask.Text}");
+        TimerOpen.Visibility = _entry is not null || none ? Visibility.Visible : Visibility.Collapsed;
+        TimerHeading.Visibility = TimerOpen.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        TimerButton.Visibility = _entry is null ? Visibility.Collapsed : Visibility.Visible;
+        TimerRow.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
+
         var clock = _entry is not null && _harvestProblem is null;
-        TimerState.FontSize = clock ? 16 : 12;
-        TimerState.FontWeight = clock ? FontWeights.SemiBold : FontWeights.Normal;
         var running = clock && _entry is { Running: true };
         TimerDot.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+        TimerState.FontSize = clock ? 16 : 12;
+        TimerState.FontWeight = clock ? FontWeights.SemiBold : FontWeights.Normal;
         TimerState.Foreground = Paint(running ? "TimerRunning" : clock ? "Text" : "Quiet");
-        (TimerProject.Text, TimerState.Text) =
-            _harvest is null ? ("Harvest", "Right-click to connect")
-            : _entry is { } x ? (x.Project, _harvestProblem ?? x.Clock(DateTimeOffset.UtcNow))
-            : _harvestProblem is not null ? ("Harvest", _harvestProblem)
-            : _harvestLoaded ? ("No timer today", "Start one in Harvest")
-            : ("Harvest", "Loading…");
+        TimerState.Text =
+            _harvest is null ? "Right-click to connect"
+            : _harvestProblem ?? _entry?.Clock(DateTimeOffset.UtcNow) ?? (none ? "" : "Loading…");
+    }
+
+    private bool _harvestOpening;
+
+    private async void TimerOpen_Click(object sender, RoutedEventArgs e)
+    {
+        if (_harvestOpening) return;
+        _harvestOpening = true;
+        try
+        {
+            var command = _settings.HarvestCommand;
+            // Off the bar's own thread, in case the browser is slow to answer.
+            var (found, started) = await Task.Run(() =>
+            {
+                var window = HarvestWindow.Find();
+                if (window is { } w) Opener.Raise(w.Window);
+                return (window, window is null && HarvestWindow.Start(command));
+            });
+            Remember(found?.Command);
+            if (found is null && !started) OpenWeb(await HarvestAddress());
+        }
+        catch (Exception ex) { App.Log(ex); Tell("Couldn’t open Harvest. " + ex.Message, TimerOpen); }
+        finally { _harvestOpening = false; }
+    }
+
+    private async Task<string> HarvestAddress()
+    {
+        try
+        {
+            if (_harvest is { } client && await client.GetAddress() is { } a && Uri.TryCreate(a, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps)
+                return u.AbsoluteUri;
+        }
+        catch (Exception ex) when (ex is HarvestException or HttpRequestException or TaskCanceledException) { }
+        return "https://id.getharvest.com/";
+    }
+
+    /// <summary>Notes how to reopen the Harvest window while it's open, for when it isn't.</summary>
+    private async void LearnHarvestWindow()
+    {
+        if (_harvest is null || _settings.HarvestCommand is not null) return;
+        try { Remember((await Task.Run(HarvestWindow.Find))?.Command); }
+        catch (Exception ex) { App.Log(ex); }
+    }
+
+    private void Remember(string? command)
+    {
+        if (command is null || command == _settings.HarvestCommand) return;
+        _settings.HarvestCommand = command;
+        _settings.Save();
     }
 
     private async void Timer_Click(object sender, RoutedEventArgs e)

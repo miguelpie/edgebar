@@ -36,9 +36,19 @@
 
         <Border x:Name="TimerCard" Style="{StaticResource Section}">
           <StackPanel Margin="2,0,0,0">
-            <TextBlock Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"><Run x:Name="TimerProject" FontWeight="SemiBold"/><Run x:Name="TimerClient"/></TextBlock>
-            <TextBlock x:Name="TimerTask" Foreground="{StaticResource Text}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
-            <DockPanel Margin="0,4,0,0">
+            <TextBlock x:Name="TimerHeading" Foreground="{StaticResource Text}" FontWeight="SemiBold" Text="Harvest"/>
+            <Button x:Name="TimerOpen" Style="{StaticResource Plain}" Height="Auto" Margin="-2,0,0,0" Padding="8,4,8,5" ToolTipService.Placement="Right" Click="TimerOpen_Click">
+              <StackPanel>
+                <TextBlock TextTrimming="CharacterEllipsis"><Run x:Name="TimerProject" FontWeight="SemiBold"/><Run x:Name="TimerClient"/></TextBlock>
+                <DockPanel>
+                  <Path DockPanel.Dock="Right" Width="12" Height="12" Margin="6,1,0,0" VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="1.4"
+                        Stroke="{StaticResource BoxQuiet}" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                        Data="M5.5,2.5 H2.5 V11.5 H11.5 V8.5 M8,2 H12 V6 M12,2 L6.5,7.5"/>
+                  <TextBlock x:Name="TimerTask" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+              </StackPanel>
+            </Button>
+            <DockPanel x:Name="TimerRow" Margin="0,5,0,0">
               <Button x:Name="TimerButton" DockPanel.Dock="Right" Style="{StaticResource HarvestButton}" Margin="6,0,0,0" Click="Timer_Click"/>
               <Ellipse x:Name="TimerDot" DockPanel.Dock="Left" Width="8" Height="8" Margin="0,1,7,0" Fill="{StaticResource TimerDot}" Visibility="Collapsed"/>
               <TextBlock x:Name="TimerState" VerticalAlignment="Center" TextWrapping="Wrap"/>
