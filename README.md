@@ -7,7 +7,7 @@ new downloads, the next meeting, a Harvest timer and the clipboard.
 
 Put `Edgebar.exe` somewhere permanent (for example `Documents\Edgebar`) and run it.
 
-- **Add:** drag folders or files between rows, or into empty space. **Reorder:** drag a row.
+- **Add:** drag folders or files between rows, or into empty space. This PC works too: drag it from the left side of File Explorer. **Reorder:** drag a row.
 - **Remove:** right-click an item. The real file or folder isn't touched.
 - **Color a folder:** right-click it and choose blue, teal, violet, rose, green or gray.
 - **Open Harvest:** click the project name. It brings up the Harvest window, or starts Harvest if it isn't open.
