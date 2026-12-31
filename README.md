@@ -16,27 +16,10 @@ Put `Edgebar.exe` somewhere permanent (for example `Documents\Edgebar`) and run 
 
 ## Settings and backups
 
-You never need to do anything here in normal use. Updating the app keeps your list, folder colors, bar width and connections.
+Settings are kept in `%APPDATA%\Edgebar\settings.json`, and each update saves a copy in the `backups` folder beside it.
+Your Harvest token and calendar link are encrypted and only work for your Windows user on that PC.
 
-Edgebar keeps its settings in one file, `settings.json`. To see it, press **Windows+R**, type `%APPDATA%\Edgebar`
-and press Enter. That folder holds:
-
-- `settings.json`: your current settings. The Harvest token and calendar link in it are encrypted, and only work for
-  the Windows user who entered them, on the same PC.
-- `backups`: older copies of `settings.json`. Edgebar adds one each time you start a new version for the first time,
-  before it changes anything. The name says when and why, for example `settings 2026-12-30 171500 before 1.7.0.json`.
-- `error.log`: problems the app ran into, if there were any.
-
-### If your settings are lost or wrong after an update
-
-1. Right-click empty space on the bar and choose **Exit**.
-2. Press **Windows+R**, type `%APPDATA%\Edgebar` and press Enter.
-3. Rename `settings.json` to `settings-bad.json`, so you still have it.
-4. Open the `backups` folder and copy the backup you want, usually the newest one.
-5. Go back to the `Edgebar` folder, paste the copy there, and rename it to `settings.json`.
-6. Start `Edgebar.exe`. Your old settings are back.
-
-Windows may hide the `.json` ending. If it does, leave it out of the names you type.
+To restore a backup, exit Edgebar, copy the backup over `settings.json`, and start it again.
 
 ## Build
 
