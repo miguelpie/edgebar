@@ -17,6 +17,9 @@
     <SolidColorBrush x:Key="Text" Color="#F1F2F4"/>
     <SolidColorBrush x:Key="Quiet" Color="#BAC4D8"/>
     <SolidColorBrush x:Key="Accent" Color="#9CC2FF"/>
+    <SolidColorBrush x:Key="DownloadsIcon" Color="#7FD1B9"/>
+    <SolidColorBrush x:Key="CalendarIcon" Color="#9CC2FF"/>
+    <SolidColorBrush x:Key="ClipboardIcon" Color="#C9B2F5"/>
     <SolidColorBrush x:Key="BoxQuiet" Color="#CDD6E6"/>
     <SolidColorBrush x:Key="BoxButton" Color="#5A6D98"/>
     <SolidColorBrush x:Key="TimerDot" Color="#FA5D00"/>
@@ -126,6 +129,16 @@
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Margin" Value="2,0,0,4"/>
+    </Style>
+
+    <Style x:Key="HeadingIcon" TargetType="Path">
+      <Setter Property="Width" Value="14"/>
+      <Setter Property="Height" Value="14"/>
+      <Setter Property="Margin" Value="2,0,4,4"/>
+      <Setter Property="StrokeThickness" Value="1.4"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/>
+      <Setter Property="StrokeLineJoin" Value="Round"/>
     </Style>
 
     <Style x:Key="ThinScroll" TargetType="ScrollBar">
