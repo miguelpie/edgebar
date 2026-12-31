@@ -46,3 +46,7 @@ Needs the .NET 10 SDK.
     dotnet publish App -c Release -o out
 
 `Core` holds the logic that can be tested anywhere. `App` holds the Windows interface.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
