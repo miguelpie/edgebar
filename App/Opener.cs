@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using LauncherBar.Core;
+using Edgebar.Core;
 
-namespace LauncherBar;
+namespace Edgebar;
 
 /// <summary>Opens files and folders, switching to a folder's Explorer window when it's already open.</summary>
 internal static class Opener

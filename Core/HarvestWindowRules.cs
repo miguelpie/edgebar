@@ -1,4 +1,4 @@
-namespace LauncherBar.Core;
+namespace Edgebar.Core;
 
 /// <summary>What Windows knows about an open Chrome or Edge window. App windows carry an id and the command that reopens them.</summary>
 public sealed record BrowserWindow(string Title, string AppId, string Command, string AppName);

@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace LauncherBar;
+namespace Edgebar;
 
 /// <summary>Asks for one secret, checks that it works, and only then closes.</summary>
 internal sealed class ConnectWindow : Window

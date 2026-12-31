@@ -1,4 +1,4 @@
-using LauncherBar.Core;
+using Edgebar.Core;
 using Xunit;
 
 public class HarvestWindowTests

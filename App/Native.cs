@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace LauncherBar;
+namespace Edgebar;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct Rect { public int Left, Top, Right, Bottom; public readonly int Width => Right - Left; public readonly int Height => Bottom - Top; }

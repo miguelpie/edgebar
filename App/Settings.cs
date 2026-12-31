@@ -2,10 +2,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using LauncherBar.Core;
+using Edgebar.Core;
 using Microsoft.Win32;
 
-namespace LauncherBar;
+namespace Edgebar;
 
 public sealed class Settings
 {
@@ -26,7 +26,10 @@ public sealed class Settings
     [JsonIgnore] public string? CalendarLink { get => Unprotect(CalendarLinkProtected); set => CalendarLinkProtected = Protect(value); }
 
     public static string Folder { get; } = Directory.CreateDirectory(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LauncherBar")).FullName;
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Edgebar")).FullName;
+
+    public static void BringOld() => OldSettings.Bring(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LauncherBar"), Folder);
 
     private static string FilePath => Path.Combine(Folder, "settings.json");
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
@@ -77,8 +80,9 @@ public sealed class Settings
     public void ApplyStartup()
     {
         using var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-        if (StartWithWindows) run.SetValue("LauncherBar", $"\"{Environment.ProcessPath}\"");
-        else run.DeleteValue("LauncherBar", false);
+        run.DeleteValue("LauncherBar", false); // The name used up to version 1.6
+        if (StartWithWindows) run.SetValue("Edgebar", $"\"{Environment.ProcessPath}\"");
+        else run.DeleteValue("Edgebar", false);
     }
 
     private static string? Protect(string? s) => string.IsNullOrEmpty(s) ? null

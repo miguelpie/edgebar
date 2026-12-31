@@ -5,14 +5,14 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using LauncherBar.Core;
+using Edgebar.Core;
 
-namespace LauncherBar;
+namespace Edgebar;
 
 /// <summary>The bar: its place on screen and its list. The tools below the list are in BarWindow.Tools.cs.</summary>
 public partial class BarWindow : Window
 {
-    private const string RowFormat = "LauncherBar.Row";
+    private const string RowFormat = "Edgebar.Row";
     private const uint Callback = 0x8001; // WM_APP + 1
     private const double MinBar = 120, MaxBar = 480;
 
@@ -240,7 +240,7 @@ public partial class BarWindow : Window
             Background = Paint(folder ? $"Folder{item.Color}" : "File"),
             Content = new TextBlock { Text = LauncherList.DisplayName(item.Path), Foreground = Paint(folder ? "FolderText" : "FileText"), TextTrimming = TextTrimming.CharacterEllipsis },
             ToolTip = item.Path,
-            ContextMenu = new ContextMenu { Items = { Item("Remove from launcher", () => Remove(item)) } }
+            ContextMenu = new ContextMenu { Items = { Item("Remove from Edgebar", () => Remove(item)) } }
         };
         if (folder) AddColors(row.ContextMenu, item);
         ToolTipService.SetPlacement(row, PlacementMode.Right);

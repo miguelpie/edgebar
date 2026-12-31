@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
-namespace LauncherBar.Core;
+namespace Edgebar.Core;
 
 public sealed record HarvestAccount(long Id, string Name);
 
@@ -91,7 +91,7 @@ public sealed class HarvestClient(HttpClient http, string token, long accountId)
     {
         using var request = new HttpRequestMessage(method, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        request.Headers.UserAgent.ParseAdd("LauncherBar/1.0");
+        request.Headers.UserAgent.ParseAdd("Edgebar/1.0");
         if (account is { } id) request.Headers.Add("Harvest-Account-Id", id.ToString());
         using var response = await http.SendAsync(request);
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)

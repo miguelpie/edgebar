@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 
-namespace LauncherBar.Core;
+namespace Edgebar.Core;
 
 public sealed record Meeting(string Title, DateTimeOffset Start, DateTimeOffset End, string? JoinUrl);
 

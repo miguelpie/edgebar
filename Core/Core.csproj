@@ -3,8 +3,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>LauncherBar.Core</RootNamespace>
-    <AssemblyName>LauncherBar.Core</AssemblyName>
+    <RootNamespace>Edgebar.Core</RootNamespace>
+    <AssemblyName>Edgebar.Core</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Ical.Net" Version="5.*" />

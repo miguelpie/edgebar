@@ -1,5 +1,5 @@
 using System.Net;
-using LauncherBar.Core;
+using Edgebar.Core;
 using Xunit;
 
 public class CalendarTests

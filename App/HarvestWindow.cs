@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using LauncherBar.Core;
+using Edgebar.Core;
 
-namespace LauncherBar;
+namespace Edgebar;
 
 /// <summary>Finds the Harvest window, normally a standalone Chrome app window, and brings it to the front.</summary>
 internal static class HarvestWindow

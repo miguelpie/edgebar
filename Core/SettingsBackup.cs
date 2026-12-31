@@ -1,4 +1,4 @@
-namespace LauncherBar.Core;
+namespace Edgebar.Core;
 
 public static class SettingsBackup
 {

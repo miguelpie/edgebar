@@ -1,11 +1,11 @@
-# Launcher bar
+# Edgebar
 
 A slim bar on the left edge of a Windows 11 screen: folders and files you open often, plus
 new downloads, the next meeting, a Harvest timer and the clipboard.
 
 ## Use
 
-Put `LauncherBar.exe` somewhere permanent (for example `Documents\LauncherBar`) and run it.
+Put `Edgebar.exe` somewhere permanent (for example `Documents\Edgebar`) and run it.
 
 - **Add:** drag folders or files between rows, or into empty space. **Reorder:** drag a row.
 - **Remove:** right-click an item. The real file or folder isn't touched.
@@ -14,11 +14,34 @@ Put `LauncherBar.exe` somewhere permanent (for example `Documents\LauncherBar`) 
 - **Everything else:** right-click empty space for dividers, monitor, Harvest, calendar, startup and exit.
 - **Width:** drag the bar's right edge (the pointer changes to a resize arrow).
 
-Settings are in `%APPDATA%\LauncherBar\settings.json`; problems are logged beside it in `error.log`.
-The Harvest token and calendar link are encrypted for the Windows user who entered them.
+## Settings and backups
 
-The first time a new version runs, it copies the settings to `%APPDATA%\LauncherBar\backups`. To go back,
-exit the bar, copy the backup over `settings.json`, and start the bar again.
+You never need to do anything here in normal use. Updating the app keeps your list, folder colors, bar width and connections.
+
+Edgebar keeps its settings in one file, `settings.json`. To see it, press **Windows+R**, type `%APPDATA%\Edgebar`
+and press Enter. That folder holds:
+
+- `settings.json`: your current settings. The Harvest token and calendar link in it are encrypted, and only work for
+  the Windows user who entered them, on the same PC.
+- `backups`: older copies of `settings.json`. Edgebar adds one each time you start a new version for the first time,
+  before it changes anything. The name says when and why, for example `settings 2026-12-30 171500 before 1.7.0.json`.
+- `error.log`: problems the app ran into, if there were any.
+
+### If your settings are lost or wrong after an update
+
+1. Right-click empty space on the bar and choose **Exit**.
+2. Press **Windows+R**, type `%APPDATA%\Edgebar` and press Enter.
+3. Rename `settings.json` to `settings-bad.json`, so you still have it.
+4. Open the `backups` folder and copy the backup you want, usually the newest one.
+5. Go back to the `Edgebar` folder, paste the copy there, and rename it to `settings.json`.
+6. Start `Edgebar.exe`. Your old settings are back.
+
+Windows may hide the `.json` ending. If it does, leave it out of the names you type.
+
+### Coming from Launcher Bar
+
+Up to version 1.6 this app was called Launcher Bar. The first time Edgebar starts, it copies your settings and backups from
+the old folder, `%APPDATA%\LauncherBar`, and replaces the old Start with Windows entry. It doesn't change the old folder.
 
 ## Build
 

@@ -6,9 +6,9 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>LauncherBar</RootNamespace>
-    <AssemblyName>LauncherBar</AssemblyName>
-    <Version>1.6.0</Version>
+    <RootNamespace>Edgebar</RootNamespace>
+    <AssemblyName>Edgebar</AssemblyName>
+    <Version>1.7.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>

@@ -4,9 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using LauncherBar.Core;
+using Edgebar.Core;
 
-namespace LauncherBar;
+namespace Edgebar;
 
 public partial class BarWindow
 {
@@ -284,7 +284,7 @@ public partial class BarWindow
         string? accepted = null;
         long account = 0;
         var dialog = new ConnectWindow("Connect Harvest",
-            "On Harvest’s developer page, create a personal access token named “Launcher bar”. Paste the token here.",
+            "On Harvest’s developer page, create a personal access token named “Edgebar”. Paste the token here.",
             "Open Harvest’s developer page", "https://id.getharvest.com/developers", _settings.HarvestTokenProtected is not null,
             async token =>
             {
