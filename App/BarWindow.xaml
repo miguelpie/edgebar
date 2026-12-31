@@ -9,7 +9,7 @@
     <!-- ArrangeForSide puts the resize edge on the inner side of the bar. -->
     <Grid.ColumnDefinitions><ColumnDefinition x:Name="LeftColumn"/><ColumnDefinition x:Name="RightColumn"/></Grid.ColumnDefinitions>
     <DockPanel x:Name="Body" LastChildFill="True">
-      <StackPanel x:Name="Tools" DockPanel.Dock="Bottom">
+      <StackPanel x:Name="Tools" DockPanel.Dock="Bottom" SizeChanged="Tools_SizeChanged">
 
         <!-- First, so new downloads grow into the list and the other tools stay put. -->
         <Border Style="{StaticResource Section}">
@@ -33,7 +33,7 @@
               <DockPanel>
                 <Button x:Name="JoinButton" DockPanel.Dock="Right" Style="{StaticResource Action}" Background="{StaticResource BoxButton}" Content="Join" Margin="8,0,0,0" Visibility="Collapsed" Click="Join_Click"/>
                 <StackPanel VerticalAlignment="Center">
-                  <TextBlock x:Name="MeetingTitle" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="MeetingTitle" Foreground="{StaticResource Text}"/>
                   <TextBlock x:Name="MeetingTime" Foreground="{StaticResource BoxQuiet}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
               </DockPanel>
@@ -58,7 +58,7 @@
             <DockPanel x:Name="TimerRow" Margin="0,5,0,0">
               <Button x:Name="TimerButton" DockPanel.Dock="Right" Style="{StaticResource HarvestButton}" Margin="6,0,0,0" Click="Timer_Click"/>
               <Ellipse x:Name="TimerDot" DockPanel.Dock="Left" Width="8" Height="8" Margin="0,1,7,0" Fill="{StaticResource TimerDot}" Visibility="Collapsed"/>
-              <TextBlock x:Name="TimerState" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              <TextBlock x:Name="TimerState" VerticalAlignment="Center"/>
             </DockPanel>
           </StackPanel>
         </Border>

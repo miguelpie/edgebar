@@ -12,7 +12,7 @@ Put `Edgebar.exe` somewhere permanent (for example `Documents\Edgebar`) and run 
 - **Color a folder:** right-click it and choose blue, teal, violet, rose, green or gray.
 - **Open Harvest:** click the project name. It brings up the Harvest window, or starts Harvest if it isn't open.
 - **Everything else:** right-click empty space for dividers, monitor, side of the screen, Harvest, calendar, startup and exit.
-- **Width:** drag the bar's inner edge, the one facing the rest of the screen (the pointer changes to a resize arrow).
+- **Width:** drag the bar's inner edge, the one facing the rest of the screen (the pointer changes to a resize arrow). On a thin bar, the Harvest button shows only its icon.
 
 ## Settings and backups
 

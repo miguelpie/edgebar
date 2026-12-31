@@ -97,6 +97,59 @@ public partial class BarWindow
         MeetingTime.Foreground = Paint(soon ? "Accent" : "BoxQuiet");
         MeetingTime.Visibility = MeetingTime.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         Highlight(JoinButton, soon);
+        // A meeting's name is cut to one line, but a message shows in full.
+        MeetingTitle.TextTrimming = _meeting is null ? TextTrimming.None : TextTrimming.CharacterEllipsis;
+        MeetingTitle.TextWrapping = _meeting is null ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        FitMeeting();
+    }
+
+    // ---- Thin bars ----
+
+    private void Tools_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!e.WidthChanged) return;
+        FitMeeting();
+        FitTimer();
+    }
+
+    private static readonly Size Unlimited = new(double.PositiveInfinity, double.PositiveInfinity);
+
+    /// <summary>Moves Join under the meeting when there's little room beside it.</summary>
+    private void FitMeeting()
+    {
+        const double roomForText = 84;
+        if (Tools.ActualWidth == 0) return;
+        var row = (DockPanel)JoinButton.Parent;
+        JoinButton.Margin = new Thickness(8, 0, 0, 0);
+        JoinButton.Measure(Unlimited);
+        // The box is inset by the card's margin and padding, and has its own padding.
+        var below = Tools.ActualWidth - 16 - MeetingBox.Padding.Left - MeetingBox.Padding.Right - JoinButton.DesiredSize.Width < roomForText;
+        DockPanel.SetDock(JoinButton, below ? Dock.Bottom : Dock.Right);
+        if (below) JoinButton.Margin = new Thickness(0, 5, 2, 1);
+        MeetingTime.TextWrapping = below ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        row.InvalidateMeasure();
+    }
+
+    /// <summary>Leaves only the icon on Stop and Start when the word would crowd out the time.</summary>
+    private void FitTimer()
+    {
+        var room = ((FrameworkElement)TimerRow.Parent).ActualWidth;
+        if (room == 0) return;
+        TimerButton.Content = null;
+        TimerButton.Margin = new Thickness(6, 0, 0, 0);
+        TimerDot.Margin = new Thickness(0, 1, 7, 0);
+        double need = 0;
+        foreach (UIElement part in TimerRow.Children) { part.Measure(Unlimited); need += part.DesiredSize.Width; }
+        var tight = need > room;
+        TimerButton.ToolTip = null;
+        if (tight && _entry is { } entry)
+        {
+            TimerButton.Content = "IconOnly";
+            TimerButton.Margin = new Thickness(4, 0, 0, 0);
+            TimerDot.Margin = new Thickness(0, 1, 5, 0);
+            TimerButton.ToolTip = entry.Running ? "Stop" : "Start";
+        }
+        TimerRow.InvalidateMeasure();
     }
 
     private void Join_Click(object sender, RoutedEventArgs e)
@@ -208,6 +261,9 @@ public partial class BarWindow
         TimerState.Text =
             _harvest is null ? "Right-click to connect"
             : _harvestProblem ?? _entry?.Clock(DateTimeOffset.UtcNow) ?? (none ? "" : "Loading…");
+        // The time always stays on one line. Messages can take more.
+        TimerState.TextWrapping = clock ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        FitTimer();
     }
 
     private bool _harvestOpening;
@@ -436,7 +492,7 @@ public partial class BarWindow
 
     // ---- Shared pieces ----
 
-    private TextBlock Quiet(string text) => new() { Text = text, Foreground = Paint("Quiet"), FontSize = 12, Margin = new Thickness(2, 0, 0, 2) };
+    private TextBlock Quiet(string text) => new() { Text = text, Foreground = Paint("Quiet"), FontSize = 12, Margin = new Thickness(2, 0, 0, 2), TextWrapping = TextWrapping.Wrap };
 
     private Button SmallRow(string text, string? note)
     {
