@@ -243,6 +243,9 @@ public partial class BarWindow : Window
         menu.Items.Add(Item(_settings.HarvestTokenProtected is null ? "Connect Harvest…" : "Harvest connection…", ConnectHarvest));
         menu.Items.Add(Item(_settings.CalendarLinkProtected is null ? "Connect calendar…" : "Calendar connection…", ConnectCalendar));
         menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Export settings…", ExportSettings));
+        menu.Items.Add(Item("Import settings…", ImportSettings));
+        menu.Items.Add(new Separator());
         var startup = Item("Start with Windows", () =>
         {
             _settings.StartWithWindows = !_settings.StartWithWindows;

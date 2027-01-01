@@ -7,8 +7,6 @@ using Microsoft.Win32;
 
 namespace Edgebar;
 
-public enum BarSide { Left, Right }
-
 public sealed class Settings
 {
     /// <summary>The app version that last wrote this file. Missing before 1.3.</summary>
@@ -55,6 +53,9 @@ public sealed class Settings
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { App.Log(ex); }
         return settings;
     }
+
+    /// <summary>Copies the saved settings aside before something replaces them. Throws if it can't.</summary>
+    public void BackUp(string before) => SettingsBackup.Copy(FilePath, null, before, DateTime.Now);
 
     private static Settings Read()
     {
