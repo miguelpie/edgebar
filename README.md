@@ -3,9 +3,12 @@
 A slim bar on the left or right edge of a Windows 11 screen: folders and files you open often, plus
 new downloads, the next meeting, a Harvest timer and the clipboard.
 
+**[Download the latest Edgebar](https://github.com/miguelpie/edgebar/releases/latest/download/Edgebar.zip)** (Windows 11, 64-bit)
+
 ## Use
 
-Put `Edgebar.exe` somewhere permanent (for example `Documents\Edgebar`) and run it.
+Extract the zip, put `Edgebar.exe` somewhere permanent (for example `Documents\Edgebar`) and run it. The app isn't
+signed, so if Windows shows a warning, choose **More info**, then **Run anyway**.
 
 - **Add:** drag folders or files between rows, or into empty space. This PC works too: drag it from the left side of File Explorer. **Reorder:** drag a row.
 - **Remove:** right-click an item. The real file or folder isn't touched.
