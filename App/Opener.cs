@@ -17,7 +17,7 @@ internal static class Opener
         var thread = new Thread(() =>
         {
             try { done.SetResult(OpenNow(item)); }
-            catch (Exception ex) { App.Log(ex); done.SetResult($"Couldn’t open “{LauncherList.DisplayName(item.Path)}”. {ex.Message}"); }
+            catch (Exception ex) { App.Log(ex); done.SetResult($"Couldn’t open “{item.Title}”. {ex.Message}"); }
         }) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
@@ -26,12 +26,13 @@ internal static class Opener
 
     private static string? OpenNow(LauncherItem item)
     {
-        var name = LauncherList.DisplayName(item.Path);
+        var name = item.Title;
         if (item.Kind == ItemKind.Folder)
         {
             if (SwitchTo(item.Path)) return null;
-            if (!Directory.Exists(item.Path)) return Missing(item.Path, name);
-            Process.Start("explorer.exe", $"\"{item.Path}\"")?.Dispose();
+            var place = LauncherItem.IsPlace(item.Path);
+            if (!place && !Directory.Exists(item.Path)) return Missing(item.Path, name);
+            Process.Start("explorer.exe", $"\"{(place ? "shell:" : "")}{item.Path}\"")?.Dispose();
             return null;
         }
         if (!File.Exists(item.Path)) return Missing(item.Path, name);

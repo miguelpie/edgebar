@@ -243,6 +243,9 @@ public partial class BarWindow : Window
         menu.Items.Add(Item(_settings.HarvestTokenProtected is null ? "Connect Harvest…" : "Harvest connection…", ConnectHarvest));
         menu.Items.Add(Item(_settings.CalendarLinkProtected is null ? "Connect calendar…" : "Calendar connection…", ConnectCalendar));
         menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Export settings…", ExportSettings));
+        menu.Items.Add(Item("Import settings…", ImportSettings));
+        menu.Items.Add(new Separator());
         var startup = Item("Start with Windows", () =>
         {
             _settings.StartWithWindows = !_settings.StartWithWindows;
@@ -295,13 +298,13 @@ public partial class BarWindow : Window
         {
             Tag = item, Style = (Style)FindResource("Plain"), Margin = new Thickness(0, 0, 0, 2),
             Background = Paint(folder ? $"Folder{item.Color}" : "File"),
-            Content = new TextBlock { Text = LauncherList.DisplayName(item.Path), Foreground = Paint(folder ? "FolderText" : "FileText"), TextTrimming = TextTrimming.CharacterEllipsis },
-            ToolTip = item.Path,
+            Content = new TextBlock { Text = item.Title, Foreground = Paint(folder ? "FolderText" : "FileText"), TextTrimming = TextTrimming.CharacterEllipsis },
+            ToolTip = LauncherItem.IsPlace(item.Path) ? item.Title : item.Path,
             ContextMenu = new ContextMenu { Items = { Item("Remove from Edgebar", () => Remove(item)) } }
         };
         if (folder) AddColors(row.ContextMenu, item);
         ToolTipService.SetPlacement(row, Inward);
-        System.Windows.Automation.AutomationProperties.SetName(row, LauncherList.DisplayName(item.Path));
+        System.Windows.Automation.AutomationProperties.SetName(row, item.Title);
         row.Click += async (_, _) =>
         {
             row.IsEnabled = false;
@@ -367,7 +370,7 @@ public partial class BarWindow : Window
         e.Handled = true;
         e.Effects = DragDropEffects.None;
         var ours = e.Data.GetDataPresent(RowFormat);
-        if (!ours && !e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        if (!ours && !e.Data.GetDataPresent(DataFormats.FileDrop) && !e.Data.GetDataPresent(ShellIdList.Format)) return;
 
         var y = e.GetPosition(Scroller).Y;
         if (y < 16) Scroller.LineUp(); else if (y > Scroller.ActualHeight - 16) Scroller.LineDown();
@@ -399,13 +402,21 @@ public partial class BarWindow : Window
         var index = DropIndex(e);
         if (index < 0) { e.Effects = DragDropEffects.None; return; }
         if (e.Data.GetData(RowFormat) is LauncherItem moved) LauncherList.Move(_settings.Items, moved, index);
-        else if (e.Data.GetData(DataFormats.FileDrop) is string[] paths)
+        else
         {
+            var added = e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } paths
+                ? paths.Select(p => new LauncherItem { Path = p, Kind = Directory.Exists(p) ? ItemKind.Folder : ItemKind.File }).ToList()
+                : ShellPlace.From(e.Data);
+            if (added.Count == 0)
+            {
+                e.Effects = DragDropEffects.None;
+                Tell("That can’t be added to Edgebar.", Scroller);
+                return;
+            }
             // Never report a move: Explorer would delete the original.
             e.Effects = e.AllowedEffects.HasFlag(DragDropEffects.Link) ? DragDropEffects.Link : DragDropEffects.Copy;
-            LauncherList.Insert(_settings.Items, index, paths.Select(p => new LauncherItem { Path = p, Kind = Directory.Exists(p) ? ItemKind.Folder : ItemKind.File }));
+            LauncherList.Insert(_settings.Items, index, added);
         }
-        else return;
         ListChanged();
     }
 }

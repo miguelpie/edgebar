@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Edgebar.Core;
 
 public enum ItemKind { Folder, File, Divider }
@@ -8,8 +10,15 @@ public sealed class LauncherItem
 {
     public ItemKind Kind { get; set; }
     public string Path { get; set; } = "";
+    /// <summary>What Windows calls a place such as This PC, whose path isn't readable. Files and folders have none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Name { get; set; }
     /// <summary>Only used for folders.</summary>
     public FolderColor Color { get; set; }
+
+    [JsonIgnore] public string Title => string.IsNullOrEmpty(Name) ? LauncherList.DisplayName(Path) : Name;
+
+    /// <summary>True for a place with no file path, which Windows names by an ID instead.</summary>
+    public static bool IsPlace(string path) => path.StartsWith("::{", StringComparison.Ordinal);
 }
 
 /// <summary>Rules for the list: naming, inserting and moving.</summary>

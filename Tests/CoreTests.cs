@@ -226,4 +226,44 @@ public class BackupTests : IDisposable
         Assert.False(SettingsBackup.Copy(File_, "1.3.0", "1.3.0", DateTime.Now));
         Assert.Empty(Copies);
     }
+
+    // ---- Places with no file path ----
+
+    // One item: This PC, inside the desktop, whose own list is empty.
+    private static byte[] Drag(byte[] parent, params byte[][] items)
+    {
+        var data = new List<byte>(BitConverter.GetBytes(items.Length));
+        var at = 4 + 4 * (items.Length + 1);
+        foreach (var part in items.Prepend(parent)) { data.AddRange(BitConverter.GetBytes(at)); at += part.Length; }
+        foreach (var part in items.Prepend(parent)) data.AddRange(part);
+        return [.. data];
+    }
+
+    [Fact]
+    public void ReadsDraggedPlaces()
+    {
+        Assert.Equal([[4, 0, 7, 8, 0, 0]], ShellIdList.Read(Drag([0, 0], [4, 0, 7, 8, 0, 0])));
+        Assert.Equal([[3, 0, 1, 4, 0, 7, 8, 0, 0], [3, 0, 1, 3, 0, 9, 0, 0]],
+            ShellIdList.Read(Drag([3, 0, 1, 0, 0], [4, 0, 7, 8, 0, 0], [3, 0, 9, 0, 0])));
+    }
+
+    [Fact]
+    public void IgnoresDamagedDragData()
+    {
+        var good = Drag([0, 0], [4, 0, 7, 8, 0, 0]);
+        for (var length = 0; length < good.Length; length++) Assert.Empty(ShellIdList.Read(good.AsSpan(0, length)));
+        Assert.Empty(ShellIdList.Read([255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0]));
+        Assert.Empty(ShellIdList.Read(Drag([0, 0], [1, 0, 0, 0])));
+    }
+
+    [Fact]
+    public void PlacesUseTheirWindowsName()
+    {
+        const string pc = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}";
+        Assert.True(LauncherItem.IsPlace(pc));
+        Assert.False(LauncherItem.IsPlace(@"C:\Projects"));
+        Assert.Equal("This PC", new LauncherItem { Path = pc, Name = "This PC" }.Title);
+        Assert.Equal("Projects", new LauncherItem { Path = @"C:\Projects" }.Title);
+        Assert.DoesNotContain("Name", System.Text.Json.JsonSerializer.Serialize(new LauncherItem { Path = @"C:\Projects" }));
+    }
 }
